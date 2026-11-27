@@ -6,11 +6,13 @@
 
 尺寸、花框、颜色、针法风格都能调 · 针迹逐针可改 · 导出 8 种绣花机格式
 
-[官网](https://drawfew.io0v0oi.com/) · [网页版](https://drawfew.io0v0oi.com/app/) · [使用手册](MANUAL.md)
+[官网](https://drawfew.io0v0oi.com/) · [网页版](https://drawfew.io0v0oi.com/app/) · [使用手册](MANUAL.md) · [**English**](#en)
 
 <img src="docs/readme/demo.gif" width="100%" alt="换一张图片，针迹实时重算的演示">
 
 </div>
+
+<a id="zh"></a>
 
 ## 三步出图
 
@@ -66,5 +68,78 @@ npm run desktop:portable  # 打包 Windows 便携版到 release/
 技术栈：React 19 · TypeScript · Vite · Electron · Capacitor
 
 ## 许可证
+
+[MIT](LICENSE) © 布布城
+
+---
+
+<div align="center">
+
+<a id="en"></a>
+
+# DrawFew
+
+**Upload an image, get a machine-ready embroidery file.**
+
+Adjustable size, hoop, colors and stitch style · edit stitch by stitch · export to 8 machine formats
+
+[Website](https://drawfew.io0v0oi.com/) · [Web app](https://drawfew.io0v0oi.com/app/) · [Manual](MANUAL.md) · [**中文**](#zh)
+
+</div>
+
+## Three steps
+
+1. **Upload an image** — drag in a photo, logo, illustration or line art, paste with `Ctrl` + `V`, or open a DST file and keep editing
+2. **Set size and style** — enter the finished width (mm), pick a stitch preset and a fabric; stitch count, color changes and hoop are recalculated for you
+3. **Preview and export** — step through every stitch, hit a format button, and the file lands on your disk, ready for the machine
+
+<table>
+<tr>
+<td align="center"><img src="docs/readme/cat.jpg" width="270" alt="Cartoon cat converted to embroidery, 6 colors"><br><sub>Cartoon cat · 6 colors</sub></td>
+<td align="center"><img src="docs/readme/pumpkin.jpg" width="270" alt="Pumpkin converted to embroidery, 8 colors"><br><sub>Pumpkin · 8 colors</sub></td>
+<td align="center"><img src="docs/readme/nuts.jpg" width="270" alt="Nuts converted to embroidery, 7 colors"><br><sub>Nuts · 7 colors</sub></td>
+</tr>
+</table>
+
+## What you can adjust
+
+| Setting | Options |
+| --- | --- |
+| **Finished size** | Enter the width (e.g. 100 mm); stitch count and hoop are derived automatically, and designs wider than one hoop are split |
+| **Stitch style** | Smart default / Cartoon flat / Line art / Photo realistic / Gradient poster / Badge lettering / Appliqué palette |
+| **Colors** | Thread limit, merge identical or similar colors, gradient steps; recolor, reorder or hide rows in the thread list |
+| **Fabric** | Jersey, fleece, canvas, leather, terry — each adjusts density independently, so switching fabric never touches your colors |
+| **Stitches** | Play / pause, step forward and back, drag stitches, delete, insert trims, split by hoop |
+| **Preview** | Realistic thread view (weave, shadow, highlight) or flat view, with optional stitch points |
+
+## Supported formats
+
+**PES · JEF · DST · DSB · PEC · EXP · VP3 · XXX** (8 formats)
+
+DST / DSB carry stitch positions and bounds only, without size metadata; PES / JEF include hoop information.
+
+## Download
+
+- **Windows portable** — grab it from the [download section](https://drawfew.io0v0oi.com/#download); unzip and run, nothing written to the registry, uninstall by deleting the folder
+- **Web version** — [open it in a browser](https://drawfew.io0v0oi.com/app/), or add it to your phone's home screen
+
+Everything runs **locally**: your images never leave your computer, and no connection is required.
+
+> Tip: simpler artwork (logos, icons, lettering, flat illustrations) stitches cleanest. Detailed photos get merged into color blocks — reduce the color count and clean up the background before importing.
+
+## Build from source
+
+```bash
+npm install
+
+npm run dev               # browser dev server
+npm run desktop:dev       # desktop dev (Vite + Electron)
+npm run build             # build the frontend
+npm run desktop:portable  # package the Windows portable build into release/
+```
+
+Stack: React 19 · TypeScript · Vite · Electron · Capacitor
+
+## License
 
 [MIT](LICENSE) © 布布城
