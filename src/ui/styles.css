@@ -1,0 +1,1741 @@
+:root {
+  --bg: #101218;
+  --bg-panel: #171a22;
+  --bg-raised: #1e222c;
+  --line: #2a2f3c;
+  --text: #e7ebf3;
+  --muted: #8b93a7;
+  --accent: #6f8bff;
+  --accent-soft: rgba(111, 139, 255, 0.16);
+  --danger: #ff6b7d;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ---------- top bar ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+}
+
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(140deg, #6f8bff, #57d3a8 60%, #f2b45c);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+}
+
+.brand h1 {
+  font-size: 15px;
+  margin: 0;
+  letter-spacing: 0.4px;
+}
+
+.brand p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name-input {
+  width: 130px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+button {
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 6px 12px;
+  color: var(--text);
+  background: var(--bg-raised);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+button:hover:not(:disabled) {
+  background: #262b37;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+button.ghost {
+  background: transparent;
+  border-color: var(--line);
+}
+
+.format-btn {
+  background: var(--accent-soft);
+  border-color: rgba(111, 139, 255, 0.35);
+  color: #cdd8ff;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+/* ---------- layout ---------- */
+
+.workspace {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr) 8px var(--side-width, 300px);
+  flex: 1;
+  min-height: 0;
+}
+
+/* Drag handle between the stage and the block panel. */
+.side-resizer {
+  cursor: col-resize;
+  background: transparent;
+  border-left: 1px solid var(--line);
+  touch-action: none;
+}
+
+.side-resizer:hover {
+  background: rgba(111, 139, 255, 0.28);
+}
+
+.panel {
+  background: var(--bg-panel);
+  overflow-y: auto;
+  padding: 14px;
+}
+
+.controls {
+  border-right: 1px solid var(--line);
+}
+
+.side {
+  border-left: 1px solid var(--line);
+}
+
+.group {
+  margin-bottom: 18px;
+}
+
+.group h2 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  color: var(--muted);
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Clicking a section heading folds it. The caret shows the state without a
+   second row of DOM to keep in sync. */
+.group h2::after {
+  content: '⌄';
+  margin-left: auto;
+  font-size: 12px;
+  opacity: 0.55;
+  transition: transform 120ms ease;
+}
+
+.group.is-collapsed > :not(h2) {
+  display: none;
+}
+
+.group.is-collapsed h2 {
+  margin-bottom: 0;
+}
+
+.group.is-collapsed h2::after {
+  transform: rotate(-90deg);
+}
+
+.count {
+  background: var(--accent-soft);
+  color: #cdd8ff;
+  border-radius: 6px;
+  padding: 0 6px;
+  font-size: 10px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+/* ---------- dropzone ---------- */
+
+.dropzone {
+  position: relative;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  height: 132px;
+  margin-bottom: 18px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--bg-raised);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.dropzone:hover {
+  border-color: rgba(111, 139, 255, 0.5);
+}
+
+.dropzone.has-image {
+  border-style: solid;
+}
+
+.dropzone img {
+  /* Absolute, so the picture can never size the grid row: as a grid item its
+     `height: 100%` resolved against an auto row and a tall photo then overflowed
+     the 132 px box with only its middle band visible. */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: repeating-conic-gradient(#1a1e27 0% 25%, #20242e 0% 50%) 50% / 16px 16px;
+}
+
+.dropzone input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dropzone-empty {
+  text-align: center;
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.dropzone-empty strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* ---------- controls ---------- */
+
+.slider {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.slider-label b {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.slider-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1.35;
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+input[type='range'] {
+  width: 100%;
+  height: 18px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: #2c3242;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #101218;
+}
+
+.toggle {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.toggle input {
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.toggle em {
+  display: block;
+  font-style: normal;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.field select {
+  background: var(--bg-raised);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 12px;
+}
+
+/* ---------- stage ---------- */
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.tabs {
+  display: flex;
+  background: var(--bg-raised);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.tabs button {
+  background: transparent;
+  padding: 4px 14px;  color: var(--muted);
+}
+
+.tabs button.active {
+  background: var(--accent-soft);
+  color: #cdd8ff;
+}
+
+.stage-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  row-gap: 4px;
+  margin-left: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.stage-tools button {
+  /* 重播 / 播放 used to break into two lines in the narrow stage bar. */
+  white-space: nowrap;
+}
+
+/* transport: step back, play/pause, step forward, replay */
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.speed-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+}
+
+/* A plain select: five chips took more width than the transport itself. */
+.speed-select {
+  appearance: auto;
+  padding: 3px 4px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--text);
+  background: var(--panel-2, #1b1e25);
+  border: 1px solid var(--line, #2c313b);
+  border-radius: 6px;
+}
+
+.transport .icon-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+
+/* Manual mode replaces the tab pair with a plain label: there is no stitch
+   preview to switch to while the operator is still selecting regions. */
+.stage-mode {
+  display: inline-block;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--bg-raised);
+  border-radius: 9px;
+}
+
+.inline-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  /* The stage bar is a tight flex row; without this the four characters of
+     显示跳针 broke one per line when the window narrowed. */
+  white-space: nowrap;
+}
+
+.inline-toggle input {
+  accent-color: var(--accent);
+}
+
+.scrub {
+  width: 160px;
+}
+
+/* Two-colour gradient range: swatch → swatch. */
+.pair-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pair-row input[type='color'] {
+  width: 34px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: none;
+  cursor: pointer;
+}
+
+.pair-row em {
+  font-style: normal;
+  font-size: 11px;
+}
+
+/* Two adjacent blocks joined into a ramp: action + band count + stitch fan. */
+.tone-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tone-select {
+  font-size: 11px;
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--bg-raised);
+  color: var(--text);
+}
+
+/* Jump-to-frame chips under the scrub bar: thread changes and trims. */
+.node-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  flex-basis: 100%;
+  gap: 6px 14px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.node-label {
+  font-size: 11px;
+}
+
+.node-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.node-tag {
+  margin-right: 1px;
+}
+
+.node-group em {
+  min-width: 26px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.node-group .icon-btn.tiny {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: radial-gradient(circle at 50% 45%, #191d26, #0c0e13 70%);
+  /* Flex, not grid: a grid item sizes its own auto track, so `max-height: 100%`
+     had nothing definite to resolve against and a big photo overflowed out of
+     the top-left corner instead of being scaled to fit. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/**
+ * The stitch canvas is sized in JS to exactly the wrap's client box, so it must
+ * not be clamped again by CSS: `max-height` used to shrink only the element's
+ * height while the backing store kept its aspect, which squashed the whole
+ * preview whenever the window got short.
+ */
+.stitch-canvas {
+  display: block;
+  box-sizing: border-box;
+}
+
+.source-image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  /* Both auto: the aspect ratio is the image's own, never the box's. */
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  padding: 18px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.placeholder {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.placeholder.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.busy-badge {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: rgba(111, 139, 255, 0.16);
+  color: #cdd8ff;
+  border: 1px solid rgba(111, 139, 255, 0.3);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+}
+
+/* ---------- side lists ---------- */
+
+.stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The jump line doubles as a switch: click to draw every jump at once. */
+.stat-jumps {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stat-jumps:hover,
+.stat-jumps.active {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.stat-jumps span {
+  font-size: 10px;
+  color: var(--accent);
+}
+
+.threads,
+.blocks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+/* A folder in the grouped view holds its own list; the folder row itself must
+   not inherit the clickable block-row styling. */
+.blocks > li.block-group {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  cursor: default;
+}
+
+.block-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 2px;
+  display: grid;
+  gap: 4px;
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.group-head:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.group-head .caret {
+  width: 10px;
+  color: var(--muted);
+}
+
+.group-head .group-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kind-tag {
+  flex: none;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(111, 139, 255, 0.18);
+  color: #b9c6ff;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.kind-tag.patch-tag {
+  background: rgba(255, 184, 107, 0.2);
+  color: #ffcf9a;
+}
+
+.block-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rename-input {
+  flex: 1;
+  min-width: 0;
+  padding: 1px 4px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.threads li,
+.blocks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  min-width: 0;
+  padding: 2px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Clicking a colour selects every block that uses it. */
+.threads li:hover {
+  background: var(--bg-raised);
+}
+
+.threads li.is-active {
+  background: rgba(255, 184, 107, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 184, 107, 0.45);
+}
+
+/* The row is how you find a block, and the canvas is how you find the row:
+   picking one highlights the other. */
+.blocks li:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.blocks li.is-selected {
+  background: rgba(255, 184, 107, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 184, 107, 0.55);
+}
+
+/* Small chips: block-list tabs and the conversion buttons. */
+.tab-row,
+.kind-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+/* Per-block overrides sit under the conversion chips and only take room when a
+   single block is selected. */
+.block-params {
+  margin: 4px 0 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-panel);
+}
+
+.block-params .kind-row {
+  margin: 0 0 4px;
+}
+
+.block-params .slider-label {
+  font-size: 11px;
+}
+
+.tab-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.tab-chip:hover {
+  color: var(--text);
+  border-color: #3a4050;
+}
+
+.tab-chip.active {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: #cdd8ff;
+}
+
+.badge-manual {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 184, 107, 0.18);
+  color: #ffb86b;
+  font-size: 10px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+/* The number in front of a block is its place in the sewing order. Drag it to
+   move the block: same idea as the arrows, but for long distances. */
+.order-num {
+  width: 18px;
+  flex: none;
+  text-align: right;
+  font-size: 10px;
+  color: #5b6273;
+  font-variant-numeric: tabular-nums;
+  cursor: grab;
+}
+
+.order-num:active {
+  cursor: grabbing;
+}
+
+/* Visible grip: the number alone did not read as draggable. Drawn with dots so
+   it does not depend on a font shipping the braille glyph. */
+.drag-grip {
+  flex: none;
+  width: 12px;
+  height: 20px;
+  font-size: 0;
+  line-height: 0;
+  overflow: hidden;
+  color: #7c869c;
+  background-image: radial-gradient(circle, currentColor 1.1px, transparent 1.2px);
+  background-size: 5px 6px;
+  background-position: 1px 2px;
+  background-repeat: repeat;
+  cursor: grab;
+  user-select: none;
+}
+
+.drag-grip:hover {
+  color: var(--text);
+}
+
+.drag-grip:active {
+  cursor: grabbing;
+}
+
+/* One-page guide opened from the top bar. */
+.help-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(8, 10, 14, 0.72);
+}
+
+.help-card {
+  width: min(880px, 100%);
+  max-height: min(760px, 92vh);
+  overflow: auto;
+  padding: 20px 24px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-raised);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+
+.gradient-card {
+  width: min(560px, 100%);
+}
+
+.gradient-form {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+
+.gradient-form label {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.gradient-form label em {
+  grid-column: 2;
+  font-style: normal;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.gradient-form input[type='range'] {
+  width: 100%;
+}
+
+.gradient-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Live reference strip inside the jacquard dialog. */
+.tone-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.tone-figure {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.tone-figure img,
+.tone-figure canvas,
+.tone-empty {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #141821;
+}
+
+.tone-empty {
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tone-figure figcaption,
+.tone-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tone-figure b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.help-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.help-head h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.help-head p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+
+.help-grid h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.help-grid p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.help-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.help-keys kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: inherit;
+  font-size: 10px;
+}
+
+.help-foot {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.help-foot code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.help-btn {
+  flex: none;
+}
+
+.blocks li.is-drop-target {
+  background: rgba(255, 184, 107, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 184, 107, 0.7);
+}
+
+/* Right-click menu: same actions as the row, next to the pointer. */
+.menu-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.context-menu {
+  position: fixed;
+  z-index: 41;
+  min-width: 196px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #1b1f28;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.menu-title {
+  margin: 2px 6px 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-row:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.menu-sep {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--line);
+}
+
+.menu-hint {
+  margin: 2px 8px 4px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #6d7484;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+}
+
+/* A colour well: the swatch itself is the button that opens the picker. */
+.swatch-input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+}
+
+.swatch-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.swatch-input::-webkit-color-swatch {
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+}
+
+.icon-btn {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Text chips instead of glyphs: ⌖ and ● were too small to read as actions. */
+.icon-btn.wide {
+  width: auto;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.icon-btn.wide.active {
+  color: var(--accent);
+  border-color: rgba(111, 139, 255, 0.55);
+}
+
+.size-advice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.warn-text {
+  color: #f0b072;
+}
+
+.ghost.small.primary {
+  color: var(--accent);
+  border-color: rgba(111, 139, 255, 0.5);
+}
+
+.blocks li.is-hidden {
+  opacity: 0.45;
+}
+
+.blocks li.is-hidden .thread-name {
+  text-decoration: line-through;
+}
+
+/* Shift-click selection waiting to be merged. */
+.blocks li.is-multi {
+  box-shadow: inset 0 0 0 1px rgba(111, 139, 255, 0.75);
+  background: rgba(111, 139, 255, 0.14);
+}
+
+/* Playback: a dot per row plus dimming for blocks the needle already left. */
+.sew-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.sew-dot.is-done {
+  background: #5f7a5f;
+}
+
+.sew-dot.is-sewing {
+  background: #ffd479;
+  box-shadow: 0 0 0 2px rgba(255, 212, 121, 0.28);
+}
+
+.sew-dot.is-pending {
+  background: #3b4250;
+}
+
+.blocks li.is-sewn {
+  opacity: 0.55;
+}
+
+.blocks li.is-sewing {
+  background: rgba(255, 212, 121, 0.1);
+  box-shadow: inset 2px 0 0 #ffd479;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.preset-chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 4px 9px;
+  font-size: 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-panel-2, #1c2029);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.preset-chip:hover {
+  color: var(--text);
+  border-color: rgba(111, 139, 255, 0.5);
+}
+
+.preset-chip.active {
+  color: #0e1015;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.palette-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+
+.palette-chip {
+  position: relative;
+  width: 26px;
+  height: 26px;
+}
+
+.palette-chip input[type='color'] {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.palette-drop {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 14px;
+  height: 14px;
+  line-height: 12px;
+  font-size: 11px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #232833;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.palette-add {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px dashed var(--line);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.quick-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0 8px;
+}
+
+.quick-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  padding: 0;
+}
+
+.quick-swatch:hover {
+  outline: 2px solid rgba(111, 139, 255, 0.8);
+  outline-offset: 1px;
+}
+
+.hint-line {
+  margin: -2px 0 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* "Select by type" row: a label plus chips, kept on one line when it fits. */
+.pick-row {
+  align-items: center;
+  gap: 4px;
+}
+
+.pick-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+button.ghost.small {
+  margin-top: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+  width: 100%;
+}
+
+.canvas-wrap.is-picking {
+  outline: 2px dashed var(--accent);
+  outline-offset: -4px;
+}
+
+/* Manual region editor: the canvas fills the whole wrap, because the view sizes
+   its backing store from the wrap's client box. The hint floats above it so it
+   cannot shrink that box. */
+.manual-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.manual-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+
+.manual-canvas.is-wand {
+  cursor: crosshair;
+}
+
+.manual-canvas.is-smart {
+  cursor: copy;
+}
+
+.manual-canvas.is-brush {
+  cursor: cell;
+}
+
+.manual-canvas.is-eraser {
+  cursor: not-allowed;
+}
+
+.manual-canvas.is-box {
+  cursor: crosshair;
+}
+
+/* Small preview of the current manual selection, next to 加入设计. */
+.mask-preview {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-raised);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mask-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tab-row.small .tab-chip {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.mask-preview-count {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mask-preview-body {
+  position: relative;
+  height: 132px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #0a0c11;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mask-preview-body canvas {
+  display: block;
+}
+
+.mask-thumb {
+  width: 100%;
+  height: 100%;
+}
+
+.mask-thumb canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mask-preview-hint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.mask-preview-empty {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.manual-hint {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #000;
+}
+
+.thread-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.threads li .icon-btn.wide {
+  flex: 0 0 auto;
+}
+
+/* Copy/paste-able colour value next to every colour well. */
+.hex-input {
+  width: 74px;
+  flex: none;
+  padding: 2px 5px;
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  text-align: center;
+}
+
+.hex-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.history-row {
+  display: flex;
+  gap: 6px;
+}
+
+.history-row > button {
+  flex: 1;
+}
+
+.thread-code {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+/* ---------- error ---------- */
+
+.notice-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 70vw;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: #22303a;
+  border: 1px solid #3c6b63;
+  color: var(--text);
+  font-size: 13px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  z-index: 40;
+}
+
+.error-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 70vw;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgba(60, 20, 28, 0.96);
+  border: 1px solid rgba(255, 107, 125, 0.45);
+  color: #ffd9de;
+  font-size: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  z-index: 20;
+}
+
+@media (max-width: 1080px) {
+  /* The block panel is pinned instead of being squeezed, so it keeps the width
+     the operator dragged it to. The resizer goes with it. */
+  .workspace {
+    grid-template-columns: 240px minmax(0, 1fr) 0px var(--side-width, 300px);
+  }
+
+  .side-resizer {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .side {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  /* A phone screen cannot hold three fixed panes, so the page itself scrolls
+     and each pane keeps a sane height instead of being clipped. */
+  html,
+  body,
+  #root {
+    height: auto;
+    min-height: 100%;
+  }
+
+  body {
+    overflow: auto;
+  }
+
+  .app {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  /* Block flow rather than grid rows: grid rows were computed against the
+     viewport, so a long colour list overflowed past the end of the document
+     and its tail could never be scrolled to. Natural flow lets the page grow. */
+  .workspace {
+    display: block;
+  }
+
+  .side-resizer {
+    display: none;
+  }
+
+  /* Each pane sizes itself; the page is the only thing that scrolls. */
+  .panel {
+    overflow: visible;
+    max-height: none;
+  }
+
+  /* The preview still has to be a usable size on a phone, so the stage keeps a
+     fixed height and stays a flex column: as a block it collapsed to whatever
+     the canvas happened to be, which left a 150 px tall preview. */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    height: 62vh;
+    min-height: 360px;
+  }
+
+  .canvas-wrap {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* The colour lists are how you edit a design, so they cannot be dropped on a
+     phone: stack them under the stage instead of hiding them. */
+  .side {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .controls {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  /* The action strip is its own flex row and could not fit eight format
+     buttons plus the name field, so it pushed the page wider than the phone.
+     Let it wrap; never let a button shrink into vertical text. */
+  .topbar-actions {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .topbar-actions > * {
+    flex: 0 0 auto;
+  }
+
+  .name-input {
+    flex: 1 1 110px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .format-btn {
+    padding: 5px 8px;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand p {
+    display: none;
+  }
+
+  .scrub {
+    width: 100px;
+  }
+}
