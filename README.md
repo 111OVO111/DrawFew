@@ -8,7 +8,7 @@
 
 [官网](https://drawfew.io0v0oi.com/) · [网页版](https://drawfew.io0v0oi.com/app/) · [使用手册](MANUAL.md)
 
-<img src="docs/readme/cat.jpg" width="100%" alt="卡通猫图片转成绣迹，左侧可设成品宽度与针距">
+<img src="docs/readme/demo.gif" width="100%" alt="换一张图片，针迹实时重算的演示">
 
 </div>
 
@@ -17,6 +17,14 @@
 1. **上传图片** — 拖进照片、LOGO、插画、线稿都行，也能 `Ctrl` + `V` 直接粘贴，或打开 DST 文件继续改
 2. **调尺寸和风格** — 填成品宽度（mm）、挑针法方案和面料，针数、换色、花框自动重算
 3. **预览后导出** — 逐针看一遍，点右上角格式按钮，文件直接落到本地，拷进绣花机
+
+<table>
+<tr>
+<td align="center"><img src="docs/readme/cat.jpg" width="270" alt="卡通猫转成绣迹，6 色"><br><sub>卡通猫 · 6 色</sub></td>
+<td align="center"><img src="docs/readme/pumpkin.jpg" width="270" alt="南瓜转成绣迹，8 色"><br><sub>南瓜 · 8 色</sub></td>
+<td align="center"><img src="docs/readme/nuts.jpg" width="270" alt="坚果转成绣迹，7 色"><br><sub>坚果 · 7 色</sub></td>
+</tr>
+</table>
 
 ## 能调什么
 
@@ -28,8 +36,6 @@
 | **面料** | 汗布、卫衣布、帆布、皮革、毛巾布，各自独立调密度，换面料不动颜色 |
 | **针迹** | 播放/暂停/上一针/下一针、拖针位、删针、插剪线、按花框分幅 |
 | **预览** | 仿真针迹（带织纹、暗影、高光）与平涂两种视图，可叠显示针点 |
-
-<img src="docs/readme/watermelon.jpg" width="100%" alt="西瓜图案的仿真针迹预览，右侧是线色与色块列表">
 
 ## 支持格式
 
