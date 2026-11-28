@@ -1,7 +1,7 @@
 {
   "name": "drawfew",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "DrawFew - turn images into embroidery files (PES / JEF / DST / DSB / PEC / EXP / VP3 / XXX) with live stitch preview",
   "homepage": "https://drawfew.io0v0oi.com/",
   "repository": {
